@@ -93,6 +93,7 @@ nav.scrolled {
     color: var(--secondary-color);
     text-decoration: none;
     letter-spacing: 2px;
+    white-space: nowrap;
 }
 
 .logo i {
@@ -712,6 +713,11 @@ footer {
 
 /* RESPONSIVE */
 @media (max-width: 768px) {
+    .logo {
+        font-size: 20px;
+        letter-spacing: 1px;
+    }
+
     .nav-links {
         display: none;
         position: absolute;
