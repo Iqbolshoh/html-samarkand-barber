@@ -83,17 +83,22 @@ function loadGallery() {
     });
 }
 
-// Change gallery images every 5 seconds
+// Rotate the gallery images one position every 5 seconds
+let galleryOffset = 0;
 function startGalleryRotation() {
     setInterval(() => {
-        const images = document.querySelectorAll('.gallery-item img');
-        images.forEach((img, index) => {
-            const randomNum = Math.floor(Math.random() * 100);
+        galleryOffset = (galleryOffset + 1) % galleryImages.length;
+        const items = document.querySelectorAll('.gallery-item');
+        items.forEach((item, index) => {
+            const image = galleryImages[(index + galleryOffset) % galleryImages.length];
+            const img = item.querySelector('img');
             img.style.opacity = '0.5';
             setTimeout(() => {
-                img.src = `${galleryImages[index].thumb}?random=${randomNum}`;
+                img.src = image.thumb;
+                img.alt = image.title;
                 img.style.opacity = '1';
             }, 300);
+            item.onclick = function() { openModal(image.full); };
         });
     }, 5000);
 }
@@ -191,7 +196,12 @@ function scrollToTop() {
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        const href = this.getAttribute('href');
+        if (href === '#') {
+            scrollToTop();
+            return;
+        }
+        const target = document.querySelector(href);
         if (target) {
             target.scrollIntoView({
                 behavior: 'smooth'
@@ -228,9 +238,9 @@ document.addEventListener('keydown', function(e) {
 
 // ===== CONTACT FORM =====
 function sendMessage() {
-    const name = document.getElementById('name').value;
-    const phone = document.getElementById('phone').value;
-    const message = document.getElementById('message').value;
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const message = document.getElementById('message').value.trim();
 
     if (name === '' || phone === '' || message === '') {
         alert('Please fill in all fields!');
@@ -239,7 +249,7 @@ function sendMessage() {
 
     // Phone number validation
     const phoneRegex = /^\+?[0-9]{9,13}$/;
-    if (!phoneRegex.test(phone.replace(/\s/g, ''))) {
+    if (!phoneRegex.test(phone.replace(/[\s()-]/g, ''))) {
         alert('Please enter a valid phone number!');
         return;
     }
